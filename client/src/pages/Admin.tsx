@@ -1,43 +1,13 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LogOut } from "lucide-react";
-
-interface RunningCreation {
-  id: number;
-  university: string;
-  date: string;
-  time: string;
-  location: string;
-  capacity: string;
-  distance: string;
-  estimatedTime: string;
-  kakaoLink: string;
-  createdAt: string;
-}
-
-interface Participant {
-  id: number;
-  runningId: number;
-  name: string;
-  email: string;
-  department: string;
-  studentId: string;
-  phone: string;
-  createdAt: string;
-}
-
-interface AdvertiserRequest {
-  id: number;
-  companyName: string;
-  representativeName: string;
-  phone: string;
-  email: string;
-  createdAt: string;
-}
+import { format } from "date-fns";
+import { ko } from "date-fns/locale";
 
 export default function Admin() {
   const [, setLocation] = useLocation();
@@ -46,66 +16,20 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const mockRunningCreations: RunningCreation[] = [
-    {
-      id: 1,
-      university: "서울대학교",
-      date: "2025-10-10",
-      time: "18:00",
-      location: "관악캠퍼스 정문 앞",
-      capacity: "5",
-      distance: "5km",
-      estimatedTime: "30분",
-      kakaoLink: "https://open.kakao.com/example1",
-      createdAt: "2025-10-05 14:30"
-    },
-    {
-      id: 2,
-      university: "연세대학교",
-      date: "2025-10-12",
-      time: "17:30",
-      location: "백양로 입구",
-      capacity: "8",
-      distance: "3km",
-      estimatedTime: "20분",
-      kakaoLink: "https://open.kakao.com/example2",
-      createdAt: "2025-10-05 15:20"
-    },
-  ];
+  const { data: runnings = [] } = useQuery<any[]>({
+    queryKey: ['/api/admin/runnings'],
+    enabled: isLoggedIn,
+  });
 
-  const mockParticipants: Participant[] = [
-    {
-      id: 1,
-      runningId: 1,
-      name: "김철수",
-      email: "chulsoo@snu.ac.kr",
-      department: "컴퓨터공학과",
-      studentId: "2021123456",
-      phone: "010-1234-5678",
-      createdAt: "2025-10-05 16:00"
-    },
-    {
-      id: 2,
-      runningId: 1,
-      name: "이영희",
-      email: "younghee@snu.ac.kr",
-      department: "경영학과",
-      studentId: "2020987654",
-      phone: "010-9876-5432",
-      createdAt: "2025-10-05 17:30"
-    },
-  ];
+  const { data: participants = [] } = useQuery<any[]>({
+    queryKey: ['/api/admin/participants'],
+    enabled: isLoggedIn,
+  });
 
-  const mockAdvertisers: AdvertiserRequest[] = [
-    {
-      id: 1,
-      companyName: "(주)헬스케어",
-      representativeName: "박대표",
-      phone: "02-1234-5678",
-      email: "contact@healthcare.com",
-      createdAt: "2025-10-04 10:00"
-    },
-  ];
+  const { data: advertisers = [] } = useQuery<any[]>({
+    queryKey: ['/api/admin/advertisers'],
+    enabled: isLoggedIn,
+  });
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,6 +88,10 @@ export default function Admin() {
     );
   }
 
+  const getRunningById = (id: number) => {
+    return runnings.find((r: any) => r.id === id);
+  };
+
   return (
     <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -177,114 +105,179 @@ export default function Admin() {
 
         <Tabs defaultValue="running" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="running" data-testid="tab-running">러닝 개설 ({mockRunningCreations.length})</TabsTrigger>
-            <TabsTrigger value="participants" data-testid="tab-participants">참여 신청 ({mockParticipants.length})</TabsTrigger>
-            <TabsTrigger value="advertisers" data-testid="tab-advertisers">광고 신청 ({mockAdvertisers.length})</TabsTrigger>
+            <TabsTrigger value="running" data-testid="tab-running">러닝 개설 ({runnings.length})</TabsTrigger>
+            <TabsTrigger value="participants" data-testid="tab-participants">참여 신청 ({participants.length})</TabsTrigger>
+            <TabsTrigger value="advertisers" data-testid="tab-advertisers">광고 신청 ({advertisers.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="running" className="space-y-4">
-            {mockRunningCreations.map((running) => (
-              <Card key={running.id}>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center justify-between">
-                    <span data-testid={`text-running-title-${running.id}`}>
-                      {running.university} - {running.date} {running.time}
-                    </span>
-                    <span className="text-sm text-muted-foreground font-normal">
-                      {running.createdAt}
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div>
-                    <p className="text-muted-foreground">장소</p>
-                    <p className="font-medium">{running.location}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">모집 인원</p>
-                    <p className="font-medium">{running.capacity}명</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">거리</p>
-                    <p className="font-medium">{running.distance}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">예상 시간</p>
-                    <p className="font-medium">{running.estimatedTime}</p>
-                  </div>
-                  <div className="col-span-2 md:col-span-4">
-                    <p className="text-muted-foreground">카카오톡 링크</p>
-                    <p className="font-medium break-all">{running.kakaoLink}</p>
-                  </div>
+            {runnings.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  아직 개설된 러닝이 없습니다
                 </CardContent>
               </Card>
-            ))}
+            ) : (
+              runnings.map((running: any) => (
+                <Card key={running.id}>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center justify-between">
+                      <span data-testid={`text-running-title-${running.id}`}>
+                        {running.university} - {running.date} {running.time}
+                      </span>
+                      <span className="text-sm text-muted-foreground font-normal">
+                        {format(new Date(running.createdAt), 'yyyy-MM-dd HH:mm', { locale: ko })}
+                      </span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="border-b pb-4">
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3">개설자 정보</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">이름</p>
+                          <p className="font-medium">{running.creatorName}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">이메일</p>
+                          <p className="font-medium break-all">{running.creatorEmail}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">학과</p>
+                          <p className="font-medium">{running.creatorDepartment}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">학번</p>
+                          <p className="font-medium">{running.creatorStudentId}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">전화번호</p>
+                          <p className="font-medium">{running.creatorPhone}</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3">러닝 정보</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">장소</p>
+                          <p className="font-medium">{running.location}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">모집 인원</p>
+                          <p className="font-medium">{running.capacity}명</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">거리</p>
+                          <p className="font-medium">{running.distance}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">예상 시간</p>
+                          <p className="font-medium">{running.estimatedTime}</p>
+                        </div>
+                        <div className="col-span-2 md:col-span-4">
+                          <p className="text-muted-foreground">카카오톡 링크</p>
+                          <p className="font-medium break-all">{running.kakaoLink}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </TabsContent>
 
           <TabsContent value="participants" className="space-y-4">
-            {mockParticipants.map((participant) => (
-              <Card key={participant.id}>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center justify-between">
-                    <span data-testid={`text-participant-name-${participant.id}`}>
-                      {participant.name}
-                    </span>
-                    <span className="text-sm text-muted-foreground font-normal">
-                      {participant.createdAt}
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-                  <div>
-                    <p className="text-muted-foreground">이메일</p>
-                    <p className="font-medium">{participant.email}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">학과</p>
-                    <p className="font-medium">{participant.department}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">학번</p>
-                    <p className="font-medium">{participant.studentId}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">전화번호</p>
-                    <p className="font-medium">{participant.phone}</p>
-                  </div>
+            {participants.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  아직 참여 신청이 없습니다
                 </CardContent>
               </Card>
-            ))}
+            ) : (
+              participants.map((participant: any) => {
+                const running = getRunningById(participant.runningId);
+                return (
+                  <Card key={participant.id}>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <span data-testid={`text-participant-name-${participant.id}`}>
+                          {participant.name}
+                        </span>
+                        <div className="flex flex-col sm:items-end gap-1">
+                          {running && (
+                            <span className="text-sm text-primary font-medium">
+                              {running.university} - {running.date} {running.time}
+                            </span>
+                          )}
+                          <span className="text-sm text-muted-foreground font-normal">
+                            {format(new Date(participant.createdAt), 'yyyy-MM-dd HH:mm', { locale: ko })}
+                          </span>
+                        </div>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">이메일</p>
+                        <p className="font-medium break-all">{participant.email}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">학과</p>
+                        <p className="font-medium">{participant.department}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">학번</p>
+                        <p className="font-medium">{participant.studentId}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">전화번호</p>
+                        <p className="font-medium">{participant.phone}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
           </TabsContent>
 
           <TabsContent value="advertisers" className="space-y-4">
-            {mockAdvertisers.map((advertiser) => (
-              <Card key={advertiser.id}>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center justify-between">
-                    <span data-testid={`text-advertiser-company-${advertiser.id}`}>
-                      {advertiser.companyName}
-                    </span>
-                    <span className="text-sm text-muted-foreground font-normal">
-                      {advertiser.createdAt}
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-                  <div>
-                    <p className="text-muted-foreground">대표자명</p>
-                    <p className="font-medium">{advertiser.representativeName}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">전화번호</p>
-                    <p className="font-medium">{advertiser.phone}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">이메일</p>
-                    <p className="font-medium">{advertiser.email}</p>
-                  </div>
+            {advertisers.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  아직 광고 신청이 없습니다
                 </CardContent>
               </Card>
-            ))}
+            ) : (
+              advertisers.map((advertiser: any) => (
+                <Card key={advertiser.id}>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center justify-between">
+                      <span data-testid={`text-advertiser-company-${advertiser.id}`}>
+                        {advertiser.companyName}
+                      </span>
+                      <span className="text-sm text-muted-foreground font-normal">
+                        {format(new Date(advertiser.createdAt), 'yyyy-MM-dd HH:mm', { locale: ko })}
+                      </span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">대표자명</p>
+                      <p className="font-medium">{advertiser.representativeName}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">전화번호</p>
+                      <p className="font-medium">{advertiser.phone}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">이메일</p>
+                      <p className="font-medium break-all">{advertiser.email}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </TabsContent>
         </Tabs>
       </div>

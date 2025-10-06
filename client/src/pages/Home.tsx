@@ -20,7 +20,7 @@ export default function Home() {
   const [showKakaoLink, setShowKakaoLink] = useState(false);
   const [kakaoLink, setKakaoLink] = useState("");
 
-  const { data: runnings = [], isLoading } = useQuery({
+  const { data: runnings = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/runnings'],
   });
 
