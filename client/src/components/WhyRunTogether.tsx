@@ -59,16 +59,6 @@ export default function WhyRunTogether() {
             );
           })}
         </div>
-        
-        <div className="mt-12 text-center">
-          <Card className="inline-block bg-primary/5 border-primary/20">
-            <CardContent className="py-6 px-8">
-              <p className="text-sm text-muted-foreground mb-2">지금까지</p>
-              <p className="text-2xl font-bold text-primary">3,420회</p>
-              <p className="text-sm text-muted-foreground mt-1">의 러닝이 완주되었어요</p>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </section>
   );

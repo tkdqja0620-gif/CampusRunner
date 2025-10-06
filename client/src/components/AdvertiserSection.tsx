@@ -32,6 +32,11 @@ export default function AdvertiserSection({ onSubmit, isPending = false }: Adver
     },
   });
 
+  const handleSubmit = (data: AdvertiserFormData) => {
+    onSubmit(data);
+    form.reset();
+  };
+
   return (
     <section className="py-20 px-4 bg-card/50">
       <div className="max-w-4xl mx-auto">
@@ -40,7 +45,7 @@ export default function AdvertiserSection({ onSubmit, isPending = false }: Adver
             <Megaphone className="h-8 w-8 text-primary" />
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            캠퍼스러너와 함께 성장하세요
+            '캠퍼스러너'는 건강한 대학 문화를<br />응원하는 기업과 함께합니다
           </h2>
           <p className="text-lg text-muted-foreground mb-6">
             대학생 타겟 마케팅의 새로운 기회
@@ -65,7 +70,7 @@ export default function AdvertiserSection({ onSubmit, isPending = false }: Adver
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
